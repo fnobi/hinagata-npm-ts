@@ -8,15 +8,13 @@ on:
 jobs:
   deploy:
     env:
-      ACTIONS_INSTALL_COMMAND: npm install
+      ACTIONS_INSTALL_COMMAND: npm ci
       ACTIONS_TEST_COMMAND: npm run test
       ACTIONS_BUILD_COMMAND: npm run build
       ACTIONS_BUILD_DIST: dist
-      ACTIONS_LOCK_FILE: package-lock.json
-      ACTIONS_NODE_VERSION: 15.x
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -33,18 +31,11 @@ jobs:
           git checkout ${workingBranch}-build
           git merge ${workingBranch} --no-ff -m "merge "$workingBranch
 
-      - uses: actions/setup-node@v2
+      - uses: actions/setup-node@v7
         with:
-          node-version: ${{ env.ACTIONS_NODE_VERSION }}
+          node-version-file: .node-version
           registry-url: 'https://registry.npmjs.org'
-
-      - run: npm ci
-
-      - uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles(format('**/{0}',env.ACTIONS_LOCK_FILE)) }}
-          restore-keys: ${{ runner.os }}-node-
+          cache: npm
 
       - name: install dependencies
         run: ${{ env.ACTIONS_INSTALL_COMMAND }}
