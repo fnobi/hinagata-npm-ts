@@ -6,38 +6,21 @@ on:
       - develop
 
 jobs:
-  deploy:
-    env:
-      ACTIONS_INSTALL_COMMAND: npm install
-      ACTIONS_TEST_COMMAND: npm run test
-      ACTIONS_BUILD_COMMAND: npm run build
-      ACTIONS_BUILD_DIST: dist
-      ACTIONS_LOCK_FILE: package-lock.json
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v7
 
-      - name: git config
-        run: |
-          git config --global user.email "github-actions@example.com"
-          git config --global user.name "Github Actions"
-          git config --global push.default simple
-
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
-          registry-url: 'https://registry.npmjs.org'
-
-      - uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles(format('**/{0}',env.ACTIONS_LOCK_FILE)) }}
-          restore-keys: ${{ runner.os }}-node-
+          cache: npm
 
       - name: install dependencies
-        run: ${{ env.ACTIONS_INSTALL_COMMAND }}
+        run: npm ci
 
       - name: test
-        run: ${{ env.ACTIONS_TEST_COMMAND }}
+        run: npm run test
+
+      - name: build
+        run: npm run build
